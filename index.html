@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Letters Rise to Button</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+    body {
+      background-color: #0f0f0f;
+      background-image: radial-gradient(#333 1px, transparent 1px);
+      background-size: 20px 20px;
+      display: flex; justify-content: center; align-items: center;
+      height: 100vh; font-family: "Inter", sans-serif; overflow: hidden;
+    }
+    .glow-wrapper {
+      position: relative;
+    }
+    .button-container {
+      position: relative;
+      width: 30rem; height: 4rem;
+      border-radius: 8rem;
+      display: flex; justify-content: center; align-items: center;
+      cursor: pointer; z-index: 1;
+      padding: 0 1rem;
+      /* Remove heartbeat animation from default */
+      /* animation: heartbeat 1.5s ease-in-out infinite; */
+      transform-origin: center;
+      transition: transform 0.2s ease, background-image 0.3s ease, color 0.3s ease;
+      border: 1px solid transparent;
+      background-image:
+        linear-gradient(#0f0f0f, #0f0f0f),
+        linear-gradient(90deg, #CA5223, #FFA615);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      color: #f1f1f1;
+      user-select: none;
+    }
+    .button-container:hover {
+      transform: scale(1.05);
+      background-image: linear-gradient(
+        90deg,
+        rgba(202, 82, 35, 0.5),
+        rgba(255, 166, 21, 0.5)
+      );
+      background-origin: border-box;
+      background-clip: border-box;
+      color: #fff;
+    }
+    @keyframes heartbeat {
+      0%   { transform: scale(1); }
+      14%  { transform: scale(1.05); }
+      28%  { transform: scale(1); }
+      42%  { transform: scale(1.05); }
+      70%  { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+    .letter-wrapper {
+      display: flex; flex-wrap: nowrap;
+      position: relative; z-index: 2; text-align: center;
+    }
+    .letter {
+      font-size: 1.1rem; font-weight: 600;
+      color: inherit;
+      pointer-events: none;
+      position: relative;
+      display: inline-block;
+      user-select: none;
+      visibility: visible; /* letters are visible from start */
+    }
+    .letter.space {
+      width: 6px;
+    }
+    /* button hover border */
+    .button-container::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: inherit;
+      border: 1.5px solid transparent;
+      background: linear-gradient(90deg, #CA5223, #FFA615);
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      opacity: 0;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .button-container:hover::after {
+      animation: pulse 0.9s ease-out infinite;
+      opacity: 1;
+    }
+    @keyframes pulse {
+      0% {
+        transform: scaleX(1) scaleY(1);
+        opacity: 1;
+      }
+      100% {
+        transform: scaleX(1.08) scaleY(1.2);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-wrapper">
+    <div class="button-container" id="button">
+      <div class="letter-wrapper" id="letterWrapper"></div>
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  const text = "Join the Free Beta 100% free, no credit card";
+  const wrapper = document.getElementById("letterWrapper");
+  const letters = [];
+  const button = document.getElementById("button");
+
+  // Create letters spans
+  text.split("").forEach(char => {
+    const span = document.createElement("span");
+    span.classList.add("letter");
+    if(char === " ") {
+      span.classList.add("space");
+      span.innerHTML = "&nbsp;";
+    } else {
+      span.textContent = char;
+    }
+    wrapper.appendChild(span);
+    letters.push(span);
+  });
+
+  // Position letters initially at bottom with random x offsets, visible
+  const buttonRect = wrapper.getBoundingClientRect();
+  const bottomY = window.innerHeight - buttonRect.top - 40; // distance from button top to bottom viewport minus offset
+
+  letters.forEach(letter => {
+    const randomX = gsap.utils.random(-200, 200);
+    gsap.set(letter, {
+      x: randomX,
+      y: bottomY,
+      visibility: "visible",
+    });
+  });
+
+  // Animate letters rising after 1.2s delay
+  gsap.to(letters, {
+    delay: 1.2,
+    x: 0,
+    y: 0,
+    duration: 1.2,
+    ease: "power2.out",
+    onComplete: () => {
+      // Start heartbeat animation on button only after letters settle
+      button.style.animation = "heartbeat 1.5s ease-in-out infinite";
+    }
+  });
+</script>
+</body>
+</html>
